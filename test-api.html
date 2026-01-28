@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Conexión - API Canchas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #667eea; }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover { opacity: 0.9; }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success { background: #c6f6d5; color: #22543d; }
+        .error { background: #fed7d7; color: #742a2a; }
+        .info { background: #bee3f8; color: #2c5282; }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Prueba de Conexión API</h1>
+        
+        <h3>1. Verificar Servidor</h3>
+        <button onclick="testConnection()">Probar Conexión al Backend</button>
+        
+        <h3>2. Obtener Afiliados</h3>
+        <button onclick="getAfiliados()">Ver Todos los Afiliados</button>
+        
+        <h3>3. Crear Afiliado de Prueba</h3>
+        <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" id="nombre" value="Juan" placeholder="Nombre">
+        </div>
+        <div class="form-group">
+            <label>Apellido 1:</label>
+            <input type="text" id="apellido1" value="Pérez" placeholder="Primer Apellido">
+        </div>
+        <div class="form-group">
+            <label>Apellido 2:</label>
+            <input type="text" id="apellido2" value="González" placeholder="Segundo Apellido">
+        </div>
+        <div class="form-group">
+            <label>RUT:</label>
+            <input type="text" id="rut" value="12.345.678-9" placeholder="12.345.678-9">
+        </div>
+        <div class="form-group">
+            <label>Fecha Inicio:</label>
+            <input type="date" id="fechaInicio" value="2026-01-07">
+        </div>
+        <div class="form-group">
+            <label>Teléfono:</label>
+            <input type="text" id="telefono" value="+56912345678" placeholder="+56912345678">
+        </div>
+        <div class="form-group">
+            <label>Correo:</label>
+            <input type="email" id="correo" value="juan@example.com" placeholder="correo@ejemplo.com">
+        </div>
+        <button onclick="createAfiliado()">Crear Afiliado de Prueba</button>
+        
+        <h3>Resultado:</h3>
+        <div id="result" class="result info">Esperando acción...</div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+        }
+        
+        async function testConnection() {
+            try {
+                showResult('Conectando...', 'info');
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                showResult(`✅ Conexión Exitosa!\n\n${JSON.stringify(data, null, 2)}`, 'success');
+            } catch (error) {
+                showResult(`❌ Error de Conexión:\n${error.message}\n\nAsegúrate de que el backend esté corriendo en http://localhost:3000`, 'error');
+            }
+        }
+        
+        async function getAfiliados() {
+            try {
+                showResult('Obteniendo afiliados...', 'info');
+                const response = await fetch(`${API_URL}/api/afiliados`);
+                const data = await response.json();
+                showResult(`✅ Afiliados obtenidos:\n\n${JSON.stringify(data, null, 2)}`, 'success');
+            } catch (error) {
+                showResult(`❌ Error:\n${error.message}`, 'error');
+            }
+        }
+        
+        async function createAfiliado() {
+            try {
+                showResult('Creando afiliado...', 'info');
+                
+                const afiliado = {
+                    nombre: document.getElementById('nombre').value,
+                    apellido1: document.getElementById('apellido1').value,
+                    apellido2: document.getElementById('apellido2').value,
+                    rut: document.getElementById('rut').value,
+                    fecha_inicio: document.getElementById('fechaInicio').value,
+                    telefono: document.getElementById('telefono').value,
+                    correo: document.getElementById('correo').value
+                };
+                
+                const response = await fetch(`${API_URL}/api/afiliados`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(afiliado)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(`✅ Afiliado creado exitosamente!\n\n${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult(`❌ Error al crear:\n${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Error:\n${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
